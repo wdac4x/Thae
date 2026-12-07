@@ -1,6 +1,6 @@
 {
   "name": "mochi-tree-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "packageManager": "pnpm@11.28.5",
   "description": "奶蛙电子圣诞树 Android and Windows packages",

@@ -2,3 +2,7 @@ minimumReleaseAgeExclude:
   - '@capacitor/android@9.1.1'
   - '@capacitor/cli@9.1.1'
   - '@capacitor/core@9.1.1'
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  esbuild: true
