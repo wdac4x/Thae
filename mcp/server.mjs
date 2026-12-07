@@ -22,6 +22,7 @@ const REPO = process.env.GITHUB_REPO || '';
 const BRANCH = process.env.GITHUB_BRANCH || 'main';
 const PORT = Number(process.env.MCP_PORT || 8787);
 const SECRET = process.env.MCP_SECRET || '';
+const GKEY = process.env.GEMINI_API_KEY || '';
 
 if (!TOKEN || !REPO) {
   console.error('[mcp-drive] 需要设置 GITHUB_TOKEN 与 GITHUB_REPO');
@@ -172,6 +173,15 @@ const TOOLS = [
     name: 'drive_stat',
     description: '查看单个文件或目录的元信息（大小、sha、提交、直链）。',
     inputSchema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] }
+  },
+  {
+    name: 'ai_ask',
+    description: '用 Gemini 生成文本（需要 GEMINI_API_KEY）。prompt 直接传入；model 可选，默认 gemini-2.5-flash。',
+    inputSchema: {
+      type: 'object',
+      properties: { prompt: { type: 'string' }, model: { type: 'string' }, temperature: { type: 'number' } },
+      required: ['prompt']
+    }
   }
 ];
 
@@ -239,6 +249,23 @@ async function runTool(name, args = {}) {
         raw_url: f.download_url,
         html_url: f.html_url
       };
+    }
+    case 'ai_ask': {
+      if (!GKEY) throw new Error('未配置 GEMINI_API_KEY');
+      const model = args.model || 'gemini-2.5-flash';
+      const body = {
+        contents: [{ parts: [{ text: String(args.prompt) }] }],
+        generationConfig: { temperature: typeof args.temperature === 'number' ? args.temperature : 0.9, maxOutputTokens: 1024 }
+      };
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GKEY}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(`Gemini ${res.status}: ${(data.error && data.error.message) || 'error'}`);
+      const cand = data.candidates && data.candidates[0];
+      const parts = cand && cand.content && cand.content.parts ? cand.content.parts : [];
+      return { model, text: parts.map((p) => p.text || '').join('') };
     }
     default:
       throw new Error(`未知工具: ${name}`);

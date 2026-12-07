@@ -37,6 +37,17 @@ node mcp/server.mjs --http 8787  # HTTP 端点：POST http://127.0.0.1:8787/mcp
 }
 ```
 
+
+## AI 一句话（Gemini）
+
+- 页面：`friends.html` 右下角「✨ 让 AI 现写一句」，调用 Gemini 现写祝福；网络不通时自动退回本地签。
+- 服务端：`mcp/server.mjs` 的 `ai_ask` 工具，读环境变量 `GEMINI_API_KEY`。
+
+```bash
+export GEMINI_API_KEY=<你的 key>
+node mcp/server.mjs
+```
+
 ## 在线地址
 
 Pages 开启后：`https://wdac4x.github.io/Thae/`

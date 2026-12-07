@@ -29,6 +29,13 @@
   .toast .em{font-size:clamp(24px,7vw,34px)}
   .toast .txt{margin-top:10px;font-size:clamp(15px,4vw,19px);line-height:1.7;letter-spacing:.03em;color:#eafff9}
   .toast .num{margin-top:10px;font-size:11px;letter-spacing:.18em;color:rgba(150,240,220,.5)}
+  .ai{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+      z-index:12;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;
+      font-size:12px;letter-spacing:.08em;color:#062b23;background:linear-gradient(180deg,#d6fff4,#7ef0d0);
+      border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 26px rgba(80,255,215,.25);cursor:pointer;
+      transition:transform .2s,opacity .3s}
+  .ai:active{transform:scale(.96)}
+  .ai.busy{opacity:.65}
   @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 </head>
@@ -42,6 +49,8 @@
   </div>
   <div class="foot">MERRY CHRISTMAS 2026</div>
 </div>
+
+<div class="ai" id="aiBtn">✨ 让 AI 现写一句</div>
 
 <div class="toast" id="toast">
   <div class="em" id="em">🎄</div>
@@ -379,6 +388,71 @@
     clearTimeout(tid);
     tid = setTimeout(function () { toast.classList.remove('on'); }, 2600);
     spawnConfetti(e.clientX, e.clientY);
+  }, {passive: true});
+
+  /* ---- AI 现写一句（Gemini） ---- */
+  /* key 不进仓库：用 ?k=<key> 打开一次即可，之后存本地 */
+  var AI_KEY = '';
+  try {
+    var qk = new URLSearchParams(location.search).get('k');
+    if (qk) { localStorage.setItem('nafrog_gemini_key', qk); AI_KEY = qk; }
+    else AI_KEY = localStorage.getItem('nafrog_gemini_key') || '';
+  } catch (e) { AI_KEY = ''; }
+  var AI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+  var aiBtn = document.getElementById('aiBtn');
+  var aiBusy = false;
+
+  function showToast(icon, text, isAI) {
+    em.textContent = icon;
+    txt.textContent = text;
+    num.textContent = (isAI ? 'AI 现写 · ' : '已抽 ') + (isAI ? 'Gemini' : count + ' 次');
+    toast.classList.add('on');
+    clearTimeout(tid);
+    tid = setTimeout(function () { toast.classList.remove('on'); }, 3200);
+  }
+
+  async function aiWrite(model) {
+    var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model +
+      ':generateContent?key=' + AI_KEY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: '给一位朋友写一句中文圣诞祝福，20字以内，俏皮、有梗、不油腻，不要引号不要解释不要表情符号。' }] }],
+        generationConfig: { temperature: 0.95, maxOutputTokens: 256 }
+      })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var d = await r.json();
+    var parts = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts;
+    var t = parts && parts.map(function (p) { return p.text || ''; }).join('');
+    if (!t) throw new Error('empty');
+    return t.replace(/["“”'‘’]/g, '').replace(/\s+/g, ' ').trim().slice(0, 42);
+  }
+
+  aiBtn.addEventListener('click', async function (e) {
+    e.stopPropagation();
+    if (aiBusy) return;
+    if (!AI_KEY) {
+      var lp = pick();
+      showToast('🔑', '链接里没带 key：用 friends.html?k=你的key 打开一次就记住了。先给你一句：' + lp[1], false);
+      return;
+    }
+    aiBusy = true;
+    aiBtn.classList.add('busy');
+    aiBtn.textContent = 'AI 正在想…';
+    var out = null;
+    for (var i = 0; i < AI_MODELS.length && !out; i++) {
+      try { out = await aiWrite(AI_MODELS[i]); } catch (err) { out = null; }
+    }
+    aiBusy = false;
+    aiBtn.classList.remove('busy');
+    aiBtn.textContent = '✨ 让 AI 现写一句';
+    if (out) {
+      showToast('🤖', out, true);
+    } else {
+      var p = pick();
+      showToast('🐸', 'AI 暂时没连上，先给你一句：' + p[1], false);
+    }
   }, {passive: true});
 
   window.addEventListener('resize', resize);
