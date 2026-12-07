@@ -53,7 +53,7 @@ node mcp/server.mjs
 
 - `three.min.js` 是 r128 本地副本（MIT，见 `LICENSE-three.txt`），页面优先读本地，CDN 只做兜底：断网、被墙也能开。
 - 已做的优化：窄屏 dock/pill 收成 emoji 一屏排完（原来 774px 内容塞 364px 视口，后两个模式被裁）；竖屏相机拉远到 32 保证星星不被裁；灯光总强度从 4.35 降到 2.0 解决奶蛙顶光过曝发白；切后台暂停渲染；连续掉帧自动降 DPR；`og.png` 做微信/TG 分享封面。
-- 已知未做：58 只蛙 × 12 个网格 ≈ 每帧 680 次 draw call，移动端偏重；改成 12 个 InstancedMesh 可降到 ~12 次，但会动到点击命中和换肤逻辑，属重构，没在这一轮动。
+- 性能：58 只蛙的 15 种部件已合并成 15 个 `InstancedMesh`，整页每帧 draw call 从 682 降到 52（实测 55973 次绘制 / 82 帧 → 2340 / 45 帧）；点击命中改用 `instanceId`，换肤、圣诞帽开关都走实例化。
 
 ## 在线地址
 
@@ -62,4 +62,8 @@ node mcp/server.mjs
 - 给朋友（带 AI）：`https://wdac4x.github.io/Thae/friends.html?k=<GEMINI_KEY>`
 - 3D 树：`https://wdac4x.github.io/Thae/tree3d.html`
 
-仓库根目录里的 `03_光年之约 (Lightyear Vow)_小件合集.7z（副本）`（20 MB）与两个 zip 是原始上传件，Pages 会一起发布；要瘦身仓库就挪到 Releases 或单独一个仓。
+原始上传件（20 MB 的 7z 合集 + index.zip + README.zip）已移到 [Releases › assets-v1](https://github.com/wdac4x/Thae/releases/tag/assets-v1)，仓库只留源码，Pages 不再跟着发布 21 MB 附件：
+
+- 7z 合集：https://github.com/wdac4x/Thae/releases/download/assets-v1/lightyear-vow-small-pieces.7z
+- index.zip：https://github.com/wdac4x/Thae/releases/download/assets-v1/index.zip
+- README.zip：https://github.com/wdac4x/Thae/releases/download/assets-v1/README.zip

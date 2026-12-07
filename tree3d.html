@@ -959,66 +959,49 @@
       };
 
       const frogs = [];
-      const frogHitTargets = [];
+      const frogParts = [];
 
-      function buildMochiFrog(index) {
-        const root = new THREE.Group();
+      function addFrogPart(geo, mat, pos, scl, rot) {
+        const local = new THREE.Matrix4().compose(
+          new THREE.Vector3(pos[0], pos[1], pos[2]),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0], rot[1], rot[2])),
+          new THREE.Vector3(scl[0], scl[1], scl[2])
+        );
+        const im = new THREE.InstancedMesh(sharedFrogGeo[geo], frogMats[mat], FROG_COUNT);
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.frustumCulled = false;
+        frogGroup.add(im);
+        const part = { im, local };
+        frogParts.push(part);
+        return part;
+      }
 
-        const body = new THREE.Mesh(sharedFrogGeo.body, frogMats.body);
-        body.scale.set(1.05, 1.12, 0.96);
-        body.userData = { type: "frog", frogIndex: index };
-        root.add(body);
-        frogHitTargets.push(body);
+      // 一只奶蛙 = 12 个部件；58 只合并成 12 个 InstancedMesh，整棵树 12 次 draw call
+      const bodyIM = addFrogPart("body", "body", [0, 0, 0], [1.05, 1.12, 0.96], [0, 0, 0]).im;
+      addFrogPart("belly", "belly", [0, -0.09, 0.19], [0.95, 0.88, 0.65], [0, 0, 0]);
+      [-0.21, 0.21].forEach((x) => {
+        addFrogPart("eyeBump", "body", [x, 0.36, 0.14], [1, 1, 1], [0, 0, 0]);
+        addFrogPart("pupil", "pupil", [x, 0.37, 0.25], [1, 1, 1], [0, 0, 0]);
+      });
+      [-0.26, 0.26].forEach((x) => addFrogPart("cheek", "cheek", [x, 0.08, 0.31], [1.2, 0.7, 0.45], [0, 0, 0]));
+      [-0.24, 0.24].forEach((x) => addFrogPart("arm", "body", [x, -0.04, 0.32], [1.25, 0.8, 0.85], [0, 0, 0]));
+      [-0.19, 0.19].forEach((x) => addFrogPart("foot", "body", [x, -0.42, 0.08], [1.15, 0.65, 1.35], [0, 0, 0]));
 
-        const belly = new THREE.Mesh(sharedFrogGeo.belly, frogMats.belly);
-        belly.position.set(0, -0.09, 0.19);
-        belly.scale.set(0.95, 0.88, 0.65);
-        root.add(belly);
-
-        [-0.21, 0.21].forEach((x) => {
-          const bump = new THREE.Mesh(sharedFrogGeo.eyeBump, frogMats.body);
-          bump.position.set(x, 0.36, 0.14);
-          root.add(bump);
-
-          const pupil = new THREE.Mesh(sharedFrogGeo.pupil, frogMats.pupil);
-          pupil.position.set(x, 0.37, 0.25);
-          root.add(pupil);
+      const hatParts = [
+        addFrogPart("hatCone", "hatRed", [0, 0.66, -0.02], [1, 1, 1], [0, 0, -0.18]),
+        addFrogPart("hatBrim", "hatWhite", [0, 0.46, 0], [1, 1, 1], [Math.PI / 2, 0, 0]),
+        addFrogPart("hatPom", "hatWhite", [0.08, 0.88, -0.02], [1, 1, 1], [0, 0, 0])
+      ];
+      function setHats(on) {
+        hatParts.forEach((part) => {
+          part.im.count = on ? FROG_COUNT : 0;
+          part.im.visible = on;
+          if (on) part.im.instanceMatrix.needsUpdate = true;
         });
+      }
+      setHats(false);
 
-        [-0.26, 0.26].forEach((x) => {
-          const cheek = new THREE.Mesh(sharedFrogGeo.cheek, frogMats.cheek);
-          cheek.position.set(x, 0.08, 0.31);
-          cheek.scale.set(1.2, 0.7, 0.45);
-          root.add(cheek);
-        });
-
-        [-0.24, 0.24].forEach((x) => {
-          const arm = new THREE.Mesh(sharedFrogGeo.arm, frogMats.body);
-          arm.position.set(x, -0.04, 0.32);
-          arm.scale.set(1.25, 0.8, 0.85);
-          root.add(arm);
-        });
-
-        [-0.19, 0.19].forEach((x) => {
-          const foot = new THREE.Mesh(sharedFrogGeo.foot, frogMats.body);
-          foot.position.set(x, -0.42, 0.08);
-          foot.scale.set(1.15, 0.65, 1.35);
-          root.add(foot);
-        });
-
-        const hatGroup = new THREE.Group();
-        const cone = new THREE.Mesh(sharedFrogGeo.hatCone, frogMats.hatRed);
-        cone.position.set(0, 0.66, -0.02);
-        cone.rotation.z = -0.18;
-        const brim = new THREE.Mesh(sharedFrogGeo.hatBrim, frogMats.hatWhite);
-        brim.position.set(0, 0.46, 0);
-        brim.rotation.x = Math.PI / 2;
-        const pom = new THREE.Mesh(sharedFrogGeo.hatPom, frogMats.hatWhite);
-        pom.position.set(0.08, 0.88, -0.02);
-        hatGroup.add(cone, brim, pom);
-        hatGroup.visible = false;
-        root.add(hatGroup);
-
+      for (let index = 0; index < FROG_COUNT; index++) {
         const fNorm = index / FROG_COUNT;
         const treeY = -7.2 + fNorm * 16.5;
         const treeR = (1 - fNorm) * 6.5 + 0.9;
@@ -1042,30 +1025,24 @@
         const ringA = fNorm * Math.PI * 2;
         const ringR = 6.2 + (index % 3) * 1.15;
 
-        const targets = {
-          tree:   new THREE.Vector3(Math.cos(treeA) * treeR, treeY, Math.sin(treeA) * treeR),
-          heart:  new THREE.Vector3(hx, hy, hz),
-          lake:   new THREE.Vector3(Math.cos(lakeA) * lakeR, lakeY, Math.sin(lakeA) * lakeR),
-          nebula: new THREE.Vector3(Math.cos(nebA) * nebR, Math.sin(index * 1.3) * 4.5 + 1.0, Math.sin(nebA) * nebR),
-          ring:   new THREE.Vector3(Math.cos(ringA) * ringR, Math.sin(ringA * 3) * 1.6 + 1.0, Math.sin(ringA) * ringR)
-        };
-
-        root.position.copy(targets.tree);
         const baseScale = 0.72 + (index % 5) * 0.08;
-        root.scale.setScalar(baseScale);
-
-        frogGroup.add(root);
         frogs.push({
-          mesh: root,
-          hatGroup,
-          targets,
+          pos: new THREE.Vector3(Math.cos(treeA) * treeR, treeY, Math.sin(treeA) * treeR),
+          rotY: index * 0.7,
+          scale: baseScale,
           baseScale,
+          targets: {
+            tree: new THREE.Vector3(Math.cos(treeA) * treeR, treeY, Math.sin(treeA) * treeR),
+            heart: new THREE.Vector3(hx, hy, hz),
+            lake: new THREE.Vector3(Math.cos(lakeA) * lakeR, lakeY, Math.sin(lakeA) * lakeR),
+            nebula: new THREE.Vector3(Math.cos(nebA) * nebR, Math.sin(index * 1.3) * 4.5 + 1.0, Math.sin(nebA) * nebR),
+            ring: new THREE.Vector3(Math.cos(ringA) * ringR, Math.sin(ringA * 3) * 1.6 + 1.0, Math.sin(ringA) * ringR)
+          },
           phase: Math.random() * Math.PI * 2,
           bounce: 0
         });
       }
 
-      for (let i = 0; i < FROG_COUNT; i++) buildMochiFrog(i);
 
       const PHOTO_COUNT = 12;
       const photoGroup = new THREE.Group();
@@ -1171,14 +1148,12 @@
           openPhotoModal(photoHits[0].object.userData.photoIndex);
           return;
         }
-        const frogHits = raycaster.intersectObjects(frogHitTargets, false);
+        const frogHits = raycaster.intersectObject(bodyIM, false);
         if (frogHits.length > 0) {
-          const idx = frogHits[0].object.userData.frogIndex;
+          const idx = frogHits[0].instanceId;
           const frog = frogs[idx];
           frog.bounce = 1.0;
-          const worldPos = new THREE.Vector3();
-          frog.mesh.getWorldPosition(worldPos);
-          spawnHeartBurst(worldPos);
+          spawnHeartBurst(frog.pos.clone());
           showToast(`🐸 第 ${idx + 1} 号奶蛙送你一簇圣诞爱心！`);
         }
       }
@@ -1272,8 +1247,12 @@
         frogMats.body.color.setHex(sk.body);
         frogMats.belly.color.setHex(sk.belly);
         frogMats.cheek.color.setHex(sk.cheek);
-        frogs.forEach((f) => (f.hatGroup.visible = sk.hat));
-        btnSkin.textContent = sk.label;
+        setHats(sk.hat);
+        const _bits = sk.label.split(" ");
+        const _ic = btnSkin.querySelector(".ic");
+        const _lb = btnSkin.querySelector(".lb");
+        if (_ic) _ic.textContent = _bits[0];
+        if (_lb) _lb.textContent = _bits.slice(1).join(" ") || _bits[0];
         showToast(`58 只奶蛙已换装：${sk.label}`);
       });
 
@@ -1381,6 +1360,11 @@
       });
 
       const _tmpScale = new THREE.Vector3();
+      const _frogMat = new THREE.Matrix4();
+      const _partMat = new THREE.Matrix4();
+      const _frogQuat = new THREE.Quaternion();
+      const _frogScale = new THREE.Vector3();
+      const _upAxis = new THREE.Vector3(0, 1, 0);
       const clock = new THREE.Clock();
 
       let pageHidden = false;
@@ -1447,24 +1431,30 @@
         for (let i = 0; i < frogs.length; i++) {
           const f = frogs[i];
           const tgt = f.targets[state.mode];
-          f.mesh.position.x += (tgt.x - f.mesh.position.x) * 0.06;
-          f.mesh.position.z += (tgt.z - f.mesh.position.z) * 0.06;
+          f.pos.x += (tgt.x - f.pos.x) * 0.06;
+          f.pos.z += (tgt.z - f.pos.z) * 0.06;
           const floatY = Math.sin(elapsed * 2.1 + f.phase) * 0.14;
-          f.mesh.position.y += (tgt.y + floatY - f.mesh.position.y) * 0.06;
+          f.pos.y += (tgt.y + floatY - f.pos.y) * 0.06;
 
           if (f.bounce > 0.01) {
             f.bounce *= 0.92;
-            const bScale = f.baseScale * (1 + Math.sin(f.bounce * Math.PI * 3) * 0.32);
-            f.mesh.scale.setScalar(bScale);
-            f.mesh.rotation.y += f.bounce * 0.35;
+            f.scale = f.baseScale * (1 + Math.sin(f.bounce * Math.PI * 3) * 0.32);
+            f.rotY += f.bounce * 0.35;
           } else {
-            f.mesh.scale.lerp(_tmpScale.set(f.baseScale, f.baseScale, f.baseScale), 0.1);
-            const lookAngle = Math.atan2(f.mesh.position.x, f.mesh.position.z);
-            let dAngle = lookAngle - f.mesh.rotation.y;
+            f.scale += (f.baseScale - f.scale) * 0.1;
+            const lookAngle = Math.atan2(f.pos.x, f.pos.z);
+            let dAngle = lookAngle - f.rotY;
             dAngle = Math.atan2(Math.sin(dAngle), Math.cos(dAngle));
-            f.mesh.rotation.y += dAngle * 0.05;
+            f.rotY += dAngle * 0.05;
+          }
+
+          _frogMat.compose(f.pos, _frogQuat.setFromAxisAngle(_upAxis, f.rotY), _frogScale.setScalar(f.scale));
+          for (let pI = 0; pI < frogParts.length; pI++) {
+            _partMat.multiplyMatrices(_frogMat, frogParts[pI].local);
+            frogParts[pI].im.setMatrixAt(i, _partMat);
           }
         }
+        for (let pI = 0; pI < frogParts.length; pI++) frogParts[pI].im.instanceMatrix.needsUpdate = true;
 
         for (let i = 0; i < photoFrames.length; i++) {
           const pf = photoFrames[i];
