@@ -1,0 +1,9 @@
+{
+  "name": "mcp-drive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": { "mcp-drive": "./server.mjs" },
+  "scripts": { "start": "node server.mjs", "http": "node server.mjs --http 8787" },
+  "engines": { "node": ">=18" }
+}

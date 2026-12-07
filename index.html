@@ -1,14 +1,62 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fff7f7" />
-    <title>给特别的你 · Love Page</title>
-  </head>
-  <body>
-    <noscript>请开启 JavaScript 来查看完整效果。</noscript>
-    <div id="root"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b0a">
+<title>奶蛙圣诞树 · 两棵树</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{min-height:100%;background:#050b0a;color:#fff}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+       display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;
+       padding:calc(env(safe-area-inset-top,0px) + 34px) 20px calc(env(safe-area-inset-bottom,0px) + 34px);
+       background:
+         radial-gradient(900px 600px at 50% 0%,rgba(30,90,78,.28),transparent 70%),
+         radial-gradient(700px 500px at 20% 100%,rgba(90,26,52,.3),transparent 72%),
+         #050b0a}
+  .title{font-family:Georgia,"Times New Roman",serif;font-size:13px;letter-spacing:.42em;text-indent:.42em;color:rgba(210,235,228,.5)}
+  h1{margin-top:14px;font-size:clamp(24px,6.6vw,36px);font-weight:700;letter-spacing:.06em;text-align:center;
+     background:linear-gradient(180deg,#fff,#ffe9b2 60%,#e8bf63);-webkit-background-clip:text;background-clip:text;color:transparent;
+     filter:drop-shadow(0 0 24px rgba(255,205,120,.32))}
+  .sub{margin-top:10px;font-size:13px;letter-spacing:.18em;color:rgba(200,225,220,.45)}
+  .grid{margin-top:34px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;width:100%;max-width:820px}
+  .card{position:relative;flex:1 1 300px;min-width:260px;max-width:390px;padding:26px 24px 22px;border-radius:22px;
+        text-decoration:none;color:#fff;overflow:hidden;
+        background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+        border:1px solid rgba(255,255,255,.1);
+        box-shadow:0 22px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+        transition:transform .35s,border-color .35s}
+  .card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.24)}
+  .card.her{background:linear-gradient(165deg,rgba(255,150,185,.14),rgba(255,205,150,.05))}
+  .card.fri{background:linear-gradient(165deg,rgba(110,250,220,.13),rgba(140,190,255,.04))}
+  .ico{font-size:26px}
+  .card h2{margin-top:12px;font-size:19px;font-weight:600;letter-spacing:.05em}
+  .card p{margin-top:9px;font-size:13px;line-height:1.85;color:rgba(235,240,238,.62)}
+  .go{margin-top:18px;font-size:12px;letter-spacing:.16em;color:rgba(255,255,255,.5)}
+  .foot{margin-top:36px;font-size:11px;letter-spacing:.22em;color:rgba(180,205,200,.32)}
+</style>
+</head>
+<body>
+  <div class="title">MERRY CHRISTMAS</div>
+  <h1>奶蛙电子圣诞树</h1>
+  <div class="sub">两棵树 · 选一棵打开</div>
+
+  <div class="grid">
+    <a class="card her" href="./her.html">
+      <div class="ico">💌</div>
+      <h2>给你的那一棵</h2>
+      <p>只点给一个人看。树上落的是心，信封里写的是一整年想说的话。</p>
+      <div class="go">打开 →</div>
+    </a>
+    <a class="card fri" href="./friends.html">
+      <div class="ico">🐸</div>
+      <h2>给朋友玩的那棵</h2>
+      <p>点一下抽一条祝福，彩纸会炸。二十种签，抽到哪条算哪条。</p>
+      <div class="go">打开 →</div>
+    </a>
+  </div>
+
+  <div class="foot">2026 · MADE WITH 奶蛙</div>
+</body>
 </html>
