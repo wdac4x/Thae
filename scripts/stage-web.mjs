@@ -17,7 +17,14 @@ const assets = [
   "pwa-register.js",
   "icons/mochi-180.png",
   "icons/mochi-192.png",
-  "icons/mochi-512.png"
+  "icons/mochi-512.png",
+  "for-her/index.html",
+  "for-her/manifest.webmanifest",
+  "for-her/service-worker.js",
+  "for-her/pwa-register.js",
+  "for-her/icons/mochi-180.png",
+  "for-her/icons/mochi-192.png",
+  "for-her/icons/mochi-512.png"
 ];
 
 await mkdir(output, { recursive: true });

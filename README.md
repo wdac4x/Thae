@@ -4,7 +4,8 @@
 
 | 页面 | 给谁 | 说明 |
 | --- | --- | --- |
-| `her.html` | 给她（私人） | 暖粉色调的奶蛙树，树上落心；底卡片「打开我的信」逐段显示一封信 |
+| `for-her/` | 给她（私人） | 独立的缅甸语暖粉色奶蛙树，树上落心；底卡片打开缅甸语情书 |
+| `her.html` | 旧链接兼容 | 自动跳转到独立的 `for-her/` 页面 |
 | `friends.html` | 给朋友玩 | 青绿色调的奶蛙树，点一下抽一条祝福（20 种签），同时炸彩纸 |
 | `tree3d.html` | 3D 版 | 58 只 3D 奶蛙 + 4400 粒子，五种配色/五种阵型，可拖拽、可钻树心、点蛙冒爱心 |
 | `index.html` | 入口 | 三棵树的选择页 |
@@ -58,7 +59,8 @@ node mcp/server.mjs
 ## 在线地址
 
 - 入口：`https://wdac4x.github.io/Thae/`
-- 给她：`https://wdac4x.github.io/Thae/her.html`
+- 给她（缅甸语独立页面）：`https://wdac4x.github.io/Thae/for-her/`
+- 旧的给她链接会跳转：`https://wdac4x.github.io/Thae/her.html`
 - 给朋友（不含 API key）：`https://wdac4x.github.io/Thae/friends.html`
 - 3D 树：`https://wdac4x.github.io/Thae/tree3d.html`
 
@@ -66,7 +68,7 @@ node mcp/server.mjs
 
 ## iPhone / iPad 网页 App
 
-网页已支持 PWA 和离线打开。用 iPhone 或 iPad 的 Safari 打开 [奶蛙树入口](https://wdac4x.github.io/Thae/)，点「分享」→「添加到主屏幕」，之后即可像 App 一样从桌面启动；三个树页面及 Three.js 本地资源会在首次联网访问后缓存。首次安装需要网络。iOS 请用 Safari 添加，其他内置浏览器可能没有此选项。
+网页已支持 PWA 和离线打开。用 iPhone 或 iPad 的 Safari 打开 [奶蛙树入口](https://wdac4x.github.io/Thae/)，点「分享」→「添加到主屏幕」，之后即可像 App 一样从桌面启动；三个树页面及 Three.js 本地资源会在首次联网访问后缓存。给她的缅甸语页面也可独立添加到主屏幕：在 Safari 打开 [她的专属页面](https://wdac4x.github.io/Thae/for-her/)，再点「分享」→「添加到主屏幕」。它有单独的 PWA 清单和离线缓存，不会和其他页面共用安装范围。首次安装需要网络。iOS 请用 Safari 添加，其他内置浏览器可能没有此选项。
 
 ## Android 与 Windows 下载
 
