@@ -64,6 +64,10 @@ node mcp/server.mjs
 
 直接把对应网址发给朋友即可；「给她」页面内容没有访问控制，请只发给指定对象。不要把 Gemini API key 放进公开分享链接。
 
+## iPhone / iPad 网页 App
+
+网页已支持 PWA 和离线打开。用 iPhone 或 iPad 的 Safari 打开 [奶蛙树入口](https://wdac4x.github.io/Thae/)，点「分享」→「添加到主屏幕」，之后即可像 App 一样从桌面启动；三个树页面及 Three.js 本地资源会在首次联网访问后缓存。首次安装需要网络。iOS 请用 Safari 添加，其他内置浏览器可能没有此选项。
+
 ## Android 与 Windows 下载
 
 最新的 Android APK 和 Windows x64 便携版会发布在 [GitHub Releases](https://github.com/wdac4x/Thae/releases/latest)。Android 安装包为可侧载的 debug 签名 APK（不是 Play 商店版本）；Windows 版是免安装便携 EXE，首次运行时 SmartScreen 可能显示未识别发布者提示。

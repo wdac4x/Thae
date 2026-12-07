@@ -11,9 +11,19 @@ const assets = [
   "tree3d.html",
   "three.min.js",
   "og.png",
-  "LICENSE-three.txt"
+  "LICENSE-three.txt",
+  "manifest.webmanifest",
+  "service-worker.js",
+  "pwa-register.js",
+  "icons/mochi-180.png",
+  "icons/mochi-192.png",
+  "icons/mochi-512.png"
 ];
 
 await mkdir(output, { recursive: true });
-await Promise.all(assets.map((asset) => copyFile(path.join(root, asset), path.join(output, asset))));
+await Promise.all(assets.map(async (asset) => {
+  const destination = path.join(output, asset);
+  await mkdir(path.dirname(destination), { recursive: true });
+  await copyFile(path.join(root, asset), destination);
+}));
 console.log(`Staged ${assets.length} web assets in dist/web`);

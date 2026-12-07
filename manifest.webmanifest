@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "奶蛙电子圣诞树",
+  "short_name": "奶蛙圣诞树",
+  "description": "三棵奶蛙电子圣诞树：给她的、给朋友的、还有一棵 3D 会转的。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050b0a",
+  "theme_color": "#050b0a",
+  "icons": [
+    {
+      "src": "./icons/mochi-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/mochi-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

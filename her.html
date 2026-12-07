@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0710">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="奶蛙圣诞树">
 <title>Merry Christmas · 只给你一人的树</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/mochi-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/mochi-192.png">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:#0a0710}
@@ -410,5 +416,6 @@
   setTimeout(function () { spawnHearts(W / 2, H * 0.55, 10); }, 1200);
 })();
 </script>
+<script src="./pwa-register.js"></script>
 </body>
 </html>
