@@ -1,2 +1,6 @@
 mcp/.env
 *key*.local.*
+node_modules/
+dist/
+release/
+android/

@@ -1,0 +1,98 @@
+name: Build Android and Windows apps
+
+on:
+  push:
+    tags:
+      - "app-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools, platforms;android-37, build-tools;37.0.0"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm approve-builds electron esbuild
+      - run: pnpm run prepare:web
+      - run: pnpm exec cap add android
+      - run: pnpm exec cap sync android
+      - name: Build and name APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+          mkdir -p ../artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk "../artifacts/Mochi-Tree-${GITHUB_REF_NAME}-Android.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: artifacts/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Build Windows portable app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm approve-builds electron esbuild
+      - run: pnpm run build:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/app-v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release-assets/android
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-portable
+          path: release-assets/windows
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/android/*.apk release-assets/windows/*.exe --clobber
+          else
+            gh release create "$TAG" release-assets/android/*.apk release-assets/windows/*.exe \
+              --title "奶蛙电子圣诞树 ${TAG}" \
+              --notes "Android APK and Windows x64 portable app. Android users may need to allow installing apps from this source." \
+              --latest
+          fi

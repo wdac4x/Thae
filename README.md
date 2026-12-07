@@ -59,8 +59,16 @@ node mcp/server.mjs
 
 - 入口：`https://wdac4x.github.io/Thae/`
 - 给她：`https://wdac4x.github.io/Thae/her.html`
-- 给朋友（带 AI）：`https://wdac4x.github.io/Thae/friends.html?k=<GEMINI_KEY>`
+- 给朋友（不含 API key）：`https://wdac4x.github.io/Thae/friends.html`
 - 3D 树：`https://wdac4x.github.io/Thae/tree3d.html`
+
+直接把对应网址发给朋友即可；「给她」页面内容没有访问控制，请只发给指定对象。不要把 Gemini API key 放进公开分享链接。
+
+## Android 与 Windows 下载
+
+最新的 Android APK 和 Windows x64 便携版会发布在 [GitHub Releases](https://github.com/wdac4x/Thae/releases/latest)。Android 安装包为可侧载的 debug 签名 APK（不是 Play 商店版本）；Windows 版是免安装便携 EXE，首次运行时 SmartScreen 可能显示未识别发布者提示。
+
+安装包由 GitHub Actions 云端构建，不需要在本机安装 Android Studio 或编译工具。发布新版本时推送 `app-v*` 标签即可触发构建；构建产物也会在对应 Actions run 中保留 14 天。
 
 原始上传件（20 MB 的 7z 合集 + index.zip + README.zip）已移到 [Releases › assets-v1](https://github.com/wdac4x/Thae/releases/tag/assets-v1)，仓库只留源码，Pages 不再跟着发布 21 MB 附件：
 
