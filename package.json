@@ -1,13 +1,13 @@
 {
   "name": "mochi-tree-app",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "packageManager": "pnpm@11.28.5",
   "description": "奶蛙电子圣诞树 Android and Windows packages",
   "main": "desktop/main.cjs",
   "scripts": {
     "prepare:web": "node scripts/stage-web.mjs",
-    "build:windows": "npm run prepare:web && electron-builder --win portable --x64"
+    "build:windows": "node scripts/build-windows.mjs"
   },
   "devDependencies": {
     "@capacitor/android": "9.1.1",
