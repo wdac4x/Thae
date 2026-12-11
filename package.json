@@ -1,43 +1,17 @@
 {
-  "name": "mochi-tree-app",
-  "version": "1.0.3",
-  "private": true,
-  "packageManager": "pnpm@11.28.5",
-  "description": "奶蛙电子圣诞树 Android and Windows packages",
-  "main": "desktop/main.cjs",
+  "name": "mobile_app",
+  "version": "1.0.0",
+  "description": "",
+  "main": "sw.js",
   "scripts": {
-    "prepare:web": "node scripts/stage-web.mjs",
-    "build:windows": "node scripts/build-windows.mjs"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "devDependencies": {
-    "@capacitor/android": "9.1.1",
-    "@capacitor/cli": "9.1.1",
-    "@capacitor/core": "9.1.1",
-    "electron": "45.6.1",
-    "electron-builder": "26.18.0"
-  },
-  "build": {
-    "appId": "com.wdac4x.mochitree",
-    "productName": "奶蛙电子圣诞树",
-    "asar": true,
-    "files": [
-      "desktop/main.cjs",
-      "dist/web/**/*",
-      "package.json"
-    ],
-    "directories": {
-      "output": "release"
-    },
-    "win": {
-      "target": [
-        {
-          "target": "portable",
-          "arch": ["x64"]
-        }
-      ]
-    },
-    "portable": {
-      "artifactName": "Mochi-Tree-${version}-Windows-x64-Portable.exe"
-    }
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^6.2.3",
+    "@capacitor/cli": "^6.2.3",
+    "@capacitor/core": "^6.2.3"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "name": "光年之约 (Lightyear Vow)",
+  "short_name": "光年之约",
+  "description": "代码编织星河轨道，像素勾勒宇宙轮廓。跨越光年，与你相约。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

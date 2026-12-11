@@ -1,5 +1,13 @@
 {
-  "appId": "com.wdac4x.mochitree",
-  "appName": "奶蛙电子圣诞树",
-  "webDir": "dist/web"
+  "appId": "com.lightyear.vow",
+  "appName": "光年之约",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#000000"
+  },
+  "android": {
+    "backgroundColor": "#000000"
+  }
 }
